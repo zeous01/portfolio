@@ -1,13 +1,172 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
-generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
-}
-
 datasource db {
   provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// --- Enums ---
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum MessageType {
+  INQUIRY
+  FEEDBACK
+  OTHER
+}
+
+// --- Models ---
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String    // Will store hashed password (bcrypt/argon2)
+  role      Role      @default(USER)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  
+  // Relations
+  projects   Project[]
+  skills     Skill[]
+  about      About?
+  experiences Experience[]
+  educations  Education[]
+  messages   Message[]
+
+  @@map("users")
+}
+
+model Project {
+  id          Int            @id @default(autoincrement())
+  userId      Int            @map("user_id")
+  title       String
+  description String?        @db.Text
+  imageUrl    String?        @map("image_url")
+  liveUrl     String?        @map("live_url")
+  githubUrl   String?        @map("github_url")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  deletedAt   DateTime?      @map("deleted_at")
+
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills      ProjectSkill[]
+
+  @@index([userId])
+  @@map("projects")
+}
+
+model Skill {
+  id            Int            @id @default(autoincrement())
+  userId        Int            @map("user_id")
+  name          String
+  level         Int            @default(0)
+  iconImageLink String?        @map("icon_image_link")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  deletedAt     DateTime?      @map("deleted_at")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projects      ProjectSkill[]
+
+  @@index([userId])
+  @@map("skills")
+}
+
+model ProjectSkill {
+  id        Int     @id @default(autoincrement())
+  projectId Int     @map("project_id")
+  skillId   Int     @map("skill_id")
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, skillId])
+  @@map("project_skills")
+}
+
+model Message {
+  id        Int         @id @default(autoincrement())
+  userId    Int?        @map("user_id") // Optional for guest messages
+  name      String
+  email     String
+  message   String      @db.Text
+  type      MessageType @default(INQUIRY)
+  isRead    Boolean     @default(false) @map("is_read")
+  createdAt DateTime    @default(now()) @map("created_at")
+  deletedAt DateTime?   @map("deleted_at")
+
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@map("messages")
+}
+
+model About {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique @map("user_id")
+  fullName        String   @map("full_name")
+  title           String?
+  bio             String?  @db.Text
+  shortBio        String?  @db.Text @map("short_bio")
+  profileImageUrl String?  @map("profile_image_url")
+  resumeUrl       String?  @map("resume_url")
+  githubUrl       String?  @map("github_url")
+  linkedinUrl     String?  @map("linkedin_url")
+  location        String?
+  email           String?
+  phone1          String?  @map("phone_1")
+  phone2          String?  @map("phone_2")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("about")
+}
+
+model Experience {
+  id          Int       @id @default(autoincrement())
+  userId      Int       @map("user_id")
+  companyName String    @map("company_name")
+  role        String
+  startDate   DateTime  @db.Date @map("start_date")
+  endDate     DateTime? @db.Date @map("end_date")
+  location    String?   @db.Text
+  description String?   @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("experience")
+}
+
+model Education {
+  id              Int       @id @default(autoincrement())
+  userId          Int       @map("user_id")
+  institutionName String    @map("institution_name")
+  degree          String
+  fieldOfStudy    String?   @map("field_of_study")
+  startDate       DateTime  @db.Date @map("start_date")
+  endDate         DateTime? @db.Date @map("end_date")
+  grade           String?
+  location        String?   @db.Text
+  description     String?   @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("education")
 }

@@ -1,0 +1,7 @@
+| Action                                          | Command                                       | Notes                                                          |
+| ----------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------- |
+| **Generate Prisma Client**                      | `npx prisma generate`                         | Pehle generate kar le, migrate ya queries ke liye must         |
+| **Initial Migration (DB me tables create)**     | `npx prisma migrate dev --name init`          | First time DB sync ke liye                                     |
+| **Push schema without migration**               | `npx prisma db push`                          | Sirf schema push karna, migration file nahi chahiye            |
+| **Update schema (after schema.prisma changes)** | `npx prisma migrate dev --name update_schema` | Table/column changes ke liye; migration file create hogi       |
+| **Reset DB (drop all + re-apply migrations)**   | `npx prisma migrate reset`                    | Dangerous ⚠️: saara data delete ho jayega, sirf dev me use kar |
