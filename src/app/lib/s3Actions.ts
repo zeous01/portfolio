@@ -1,4 +1,4 @@
-import s3Client from "@app/lib/s3-service"; // Aapka prisma client instance
+import prisma from "./prisma"; // Aapka prisma client instance
 import { uploadToS3 } from "./s3-service";
   
 // 1. Project Image Upload Helper
@@ -8,7 +8,7 @@ export async function updateProjectImage(projectId: number, userId: number, file
 
   const uploadedPath = await uploadToS3(file, path);
 
-  return await s3Client.project.update({
+  return await prisma.project.update({
     where: { id: projectId, userId: userId }, // Security check: userId lazmi check karein
     data: { imageUrl: uploadedPath },
   });
@@ -21,7 +21,7 @@ export async function updateSkillIcon(skillId: number, userId: number, file: Fil
 
   const uploadedPath = await uploadToS3(file, path);
 
-  return await s3Client.skill.update({
+  return await prisma.skill.update({
     where: { id: skillId, userId: userId },
     data: { iconImageLink: uploadedPath },
   });
@@ -34,7 +34,7 @@ export async function updateProfileImage(userId: number, file: File) {
 
   const uploadedPath = await uploadToS3(file, path);
 
-  return await s3Client.about.update({
+  return await prisma.about.update({
     where: { userId: userId },
     data: { profileImageUrl: uploadedPath },
   });
